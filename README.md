@@ -132,6 +132,8 @@ Two Node tests run outside PixInsight. `node tests/test_engine.js` feeds simulat
 
 After changing the script, raise `SEC_VERSION`, run both tests, then `python3 tools/build_update.py` and `python3 tools/check_update.py`, and commit `src/` together with the regenerated `updates/` folder.
 
+For a signed release, which needs a Certified PixInsight Developer identity and PixInsight's CodeSign script (see the code signing document in PixInsight's reference documentation), the build has three more steps. `python3 tools/build_update.py --stage` copies the script to `release/`. Run CodeSign on that copy, then build as above: the signature goes into the package only if the copy is identical to `src/`. Finally run CodeSign on `updates/updates.xri`, always last, because every rebuild changes the checksum it contains.
+
 Pushing to `main` publishes `updates/` to https://pixinsight.fmsoftware.dev/ through GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). The domain is set once in the repository's **Settings > Pages**, with Source set to *GitHub Actions*.
 
 ## Credits
