@@ -30,7 +30,7 @@ All frames must be **raw**: straight from the camera, not calibrated, not debaye
 3. Choose **RESOURCES > Updates > Check for Updates** and apply the update.
 4. Restart PixInsight. The script is now at **SCRIPT > Utilities > SubExposureCalculator**, and later versions arrive through the same update check.
 
-The repository is not signed, so PixInsight may show a warning before installing.
+The repository is signed with a Certified PixInsight Developer identity (`FMsoftware`), so PixInsight shows it as verified. That needs a PixInsight that has installed the updates of 16 December 2026 or later, because they add the identity to its certified-developer database. Before that, PixInsight does not know the identity and rejects the repository with an invalid signature error. If you see that error, apply the PixInsight updates (**RESOURCES > Updates > Check for Updates**), then add the repository again.
 
 ### By hand
 
