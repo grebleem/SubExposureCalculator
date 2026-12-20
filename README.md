@@ -4,7 +4,7 @@ A guided PixInsight script that tells you how long your sub-exposures need to be
 
 It measures your **camera** (read noise, bias level, conversion gain) and your **sky** (background rate through each filter) directly from raw frames, then calculates the sub-exposure time at which read noise stops mattering in the final stack. It works for mono cameras and for one-shot-colour cameras, where red, green and blue are measured separately.
 
-> **Status: version 1.0.2, new.** The calculations are tested against simulated frames with known read noise, gain and sky rate. It has been run in PixInsight on macOS with a ZWO ASI2600MC Pro; other cameras and platforms have had little use so far. Please [open an issue](https://github.com/grebleem/SubExposureCalculator/issues) if something does not work.
+> **Status: version 1.0.3, new.** The calculations are tested against simulated frames with known read noise, gain and sky rate. It has been run in PixInsight on macOS with a ZWO ASI2600MC Pro; other cameras and platforms have had little use so far. Please [open an issue](https://github.com/grebleem/SubExposureCalculator/issues) if something does not work.
 
 ## What you need
 

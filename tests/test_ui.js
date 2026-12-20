@@ -313,7 +313,7 @@ var failures = [];
 function newDialog()
 {
    var d = new script.SecDialog();
-   d.fail = function( message ) { failures.push( message ); };
+   d.fail = function( message ) { failures.push( message ); return false; };
    return d;
 }
 function labelText( d )
@@ -357,7 +357,7 @@ function fakePreview( x0, y0, w, h, imageSize )
 function newCameraDialog( taken )
 {
    var d = new script.SecCameraDialog( taken );
-   d.fail = function( message ) { failures.push( message ); };
+   d.fail = function( message ) { failures.push( message ); return false; };
    d.loader = loaderFor( null );
    return d;
 }
@@ -374,15 +374,16 @@ try
    expect( dialog.cameras.length == 0 && /No camera yet/.test( dialog.cameraSummary.text ),
            "a fresh start has an empty camera list and says so" );
    dialog.lightPaths = ["lightA", "lightB"];
-   dialog.calculate();
-   expect( failures.length == 1 && lastFailure( /Step 1/ ), "Calculate without a camera asks for one" );
+   var answered = dialog.calculate();
+   expect( answered === false && failures.length == 1 && lastFailure( /Step 1/ ), "Calculate without a camera asks for one, and answers false" );
 
    // ---- measuring a camera from two bias frames and a typed gain ----
    var cam1 = newCameraDialog( dialog.cameraNames() );
-   cam1.measure();
-   expect( failures.length == 2 && lastFailure( /two raw bias frames/ ), "measuring without bias frames asks for them" );
+   answered = cam1.measure();
+   expect( answered === false && failures.length == 2 && lastFailure( /two raw bias frames/ ), "measuring without bias frames asks for them, and answers false" );
    cam1.biasPaths.push( "bias1", "bias2" );
-   cam1.measure();
+   answered = cam1.measure();
+   expect( answered === true, "measuring a camera answers true" );
    expect( cam1.entry != null && cam1.entry.name == "Test Cam 26, gain 100, offset 50, -10 °C",
            "the camera is named after its frames: " + (cam1.entry ? cam1.entry.name : "") );
    expect( /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test( cam1.entry.camera.measuredAt ), "the measurement carries the time it was made" );
@@ -392,8 +393,8 @@ try
            "it is added to the list, selected, and summarised under the pull-down" );
    console.log( "   summary: " + dialog.cameraSummary.text );
 
-   dialog.calculate();
-   expect( dialog.results != null && dialog.results.cameraName == cam1.entry.name, "Calculate uses the selected camera" );
+   answered = dialog.calculate();
+   expect( answered === true && dialog.results != null && dialog.results.cameraName == cam1.entry.name, "Calculate uses the selected camera, and answers true" );
    var result = dialog.results;
    console.log( "results label after Calculate:" );
    console.log( "   " + labelText( dialog ) );
@@ -457,8 +458,8 @@ try
    third.deleteCamera();
    expect( third.cameras.length == 1 && third.currentEntry().name == cam1.entry.name,
            "Delete removes the camera and selects the remaining one" );
-   third.importCamera( "/somewhere/many.json" );
-   expect( third.cameras.length == 2 && third.currentEntry().name == "Many frames" &&
+   answered = third.importCamera( "/somewhere/many.json" );
+   expect( answered === true && third.cameras.length == 2 && third.currentEntry().name == "Many frames" &&
            third.currentEntry().camera.gain == many.gain && third.currentEntry().camera.gainByFilter.length == 2,
            "Import brings it back unchanged" );
    third.importCamera( "/somewhere/many.json" );
@@ -466,9 +467,10 @@ try
            "importing it again keeps both, under a different name" );
    script.File.store["/somewhere/notes.json"] = "{ \"hello\": 1 }";
    var before = failures.length;
-   third.importCamera( "/somewhere/notes.json" );
-   third.importCamera( "/somewhere/missing.json" );
-   expect( failures.length == before + 2 && third.cameras.length == 3, "a wrong or missing file is refused with a message" );
+   var refusedNotes = third.importCamera( "/somewhere/notes.json" );
+   var refusedMissing = third.importCamera( "/somewhere/missing.json" );
+   expect( refusedNotes === false && refusedMissing === false && failures.length == before + 2 && third.cameras.length == 3,
+           "a wrong or missing file is refused with a message, and answers false" );
    expect( newDialog().cameras.length == 3, "the list is saved after every change" );
 
    // ---- the single measurement saved by the previous version is taken over ----

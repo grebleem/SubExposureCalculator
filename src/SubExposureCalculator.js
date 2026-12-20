@@ -18,7 +18,7 @@
  * https://github.com/grebleem/SubExposureCalculator
  */
 
-#feature-id    Utilities > SubExposureCalculator
+#feature-id    SubExposureCalculator : Utilities > SubExposureCalculator
 #feature-info  Measures read noise, conversion gain and sky background from raw frames \
                and calculates sky-limited sub-exposure times. Works for mono and \
                one-shot-colour cameras.
@@ -32,7 +32,7 @@
 #include <pjsr/PenStyle.jsh>
 
 var SEC_TITLE = "SubExposureCalculator";
-var SEC_VERSION = "1.0.2";
+var SEC_VERSION = "1.0.3";
 var SEC_ADU_MAX = 65535;
 
 // ============================================================================
@@ -3027,11 +3027,16 @@ function SecCameraDialog( taken )
    this.adjustToContents();
 
    // ---- Actions ----
+   // Tells the user what is wrong and answers false, so that "return self.fail( ... )"
+   // leaves a function with a result of false.
    this.fail = function( message )
    {
       (new MessageBox( message, SEC_TITLE, StdIcon_Error, StdButton_Ok )).execute();
+      return false;
    };
 
+   // Measures the camera and closes the window. True when it did, false after it
+   // told the user what is wrong.
    this.measure = function()
    {
       var flats = self.gainMode.currentItem == 0;
@@ -3080,6 +3085,7 @@ function SecCameraDialog( taken )
       self.entry = { name: (name != "") ? name : secCameraName( camera, self.taken ), camera: camera };
       self.status.text = "Saved as " + self.entry.name;
       self.ok();
+      return true;
    };
 }
 SecCameraDialog.prototype = new Dialog;
@@ -3458,9 +3464,12 @@ function SecDialog()
    this.sizer.add( buttons );
 
    // ---- Actions ----
+   // Tells the user what is wrong and answers false, so that "return self.fail( ... )"
+   // leaves a function with a result of false.
    this.fail = function( message )
    {
       (new MessageBox( message, SEC_TITLE, StdIcon_Error, StdButton_Ok )).execute();
+      return false;
    };
 
    this.confirm = function( question )
@@ -3574,6 +3583,7 @@ function SecDialog()
       }
    };
 
+   // Adds the camera in a file. True when it did, false after it told the user what is wrong.
    this.importCamera = function( path )
    {
       var entry = null;
@@ -3587,6 +3597,7 @@ function SecDialog()
       }
       entry.name = secUniqueName( entry.name, self.cameraNames() );
       self.addCamera( entry );
+      return true;
    };
 
    // ---- The calculation ----
@@ -3615,7 +3626,8 @@ function SecDialog()
       return p;
    };
 
-   // Measures the light frames against the camera chosen in step 1.
+   // Measures the light frames against the camera chosen in step 1. True when the
+   // results are shown, false after the user was told what is wrong.
    this.calculate = function()
    {
       var p = self.readInputs();
@@ -3673,6 +3685,7 @@ function SecDialog()
       self.mapButton.enabled = r.frames.length > 0;
       secConsoleReport( r );
       self.showResults( r );
+      return true;
    };
 
    this.showResults = function( r )

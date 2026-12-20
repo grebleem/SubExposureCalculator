@@ -7,9 +7,9 @@
       </p>
    </description>
    <platform os="all" arch="noarch" version="1.8.8:9.9.9">
-      <package fileName="SubExposureCalculator-1.0.2-20261112.zip" sha1="3abf2737ec295c1ccc3fbb5160f0c43c3474451b" type="script" releaseDate="20261112">
+      <package fileName="SubExposureCalculator-1.0.3-20261220.zip" sha1="8766c8cceae9cba08de44d895acbc5ba04da9578" type="script" releaseDate="20261220">
          <title>
-            SubExposureCalculator script version 1.0.2
+            SubExposureCalculator script version 1.0.3
          </title>
          <remove>
             src/scripts/SubExposureCalculator/SubExposureCalculator.js
@@ -31,3 +31,4 @@
       </package>
    </platform>
 </xri>
+<Signature developerId="FMsoftware" timestamp="2026-12-20T08:23:09.104Z" encoding="Base64">U5GKHjhv7ssoX7s4sRX/XTfRfIR0DoQNft5PXr2ucXtFNRWrLfIYgCPpBNYsOJAv1UXep4b40DM7MezVNxXBBg==</Signature>
